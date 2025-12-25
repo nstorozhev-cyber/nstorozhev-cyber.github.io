@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nedvex Analytics Navigator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-card: #151c2c;
+            --bg-card-hover: #1a2235;
+            --border-color: #1e2a3d;
+            --border-accent: #2a3a52;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-blue: #3b82f6;
+            --accent-blue-light: #60a5fa;
+            --accent-cyan: #22d3ee;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-violet: #8b5cf6;
+            --accent-rose: #f43f5e;
+            --gradient-blue: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+            --gradient-card: linear-gradient(145deg, rgba(30,58,95,0.3) 0%, rgba(15,23,42,0.5) 100%);
+            --shadow-glow: 0 0 40px rgba(59,130,246,0.15);
+            --shadow-card: 0 4px 24px rgba(0,0,0,0.4);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(59,130,246,0.15), transparent),
+                radial-gradient(ellipse 60% 40% at 100% 0%, rgba(139,92,246,0.1), transparent),
+                radial-gradient(ellipse 50% 30% at 0% 100%, rgba(16,185,129,0.08), transparent);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Grid pattern overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            padding: 32px 0;
+            position: sticky;
+            top: 0;
+            background: linear-gradient(to bottom, var(--bg-primary) 60%, transparent);
+            z-index: 100;
+            backdrop-filter: blur(12px);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-violet));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 18px;
+            color: white;
+            box-shadow: 0 4px 16px rgba(59,130,246,0.4);
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-title {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-blue-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Search */
+        .search-wrapper {
+            flex: 1;
+            max-width: 480px;
+            min-width: 280px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 20px 14px 52px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            color: var(--text-primary);
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.15), var(--shadow-card);
+            background: var(--bg-card-hover);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-shortcut {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 4px 8px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 11px;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-muted);
+        }
+
+        /* Stats Section */
+        .stats-section {
+            padding: 40px 0 48px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: var(--gradient-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-accent);
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-blue-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        .stat-icon {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+        }
+
+        .stat-icon.blue { background: rgba(59,130,246,0.15); color: var(--accent-blue-light); }
+        .stat-icon.violet { background: rgba(139,92,246,0.15); color: var(--accent-violet); }
+        .stat-icon.emerald { background: rgba(16,185,129,0.15); color: var(--accent-emerald); }
+        .stat-icon.cyan { background: rgba(34,211,238,0.15); color: var(--accent-cyan); }
+
+        /* Quick Access */
+        .quick-access {
+            padding-bottom: 48px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .section-icon {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(59,130,246,0.1);
+            border-radius: var(--radius-sm);
+            color: var(--accent-blue-light);
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .quick-card {
+            background: var(--gradient-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quick-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(59,130,246,0.08) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .quick-card:hover::before {
+            opacity: 1;
+        }
+
+        .quick-card:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .quick-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(139,92,246,0.1));
+            border-radius: var(--radius-md);
+            font-size: 22px;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .quick-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .quick-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .quick-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .quick-arrow {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%) translateX(-4px);
+            color: var(--text-muted);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .quick-card:hover .quick-arrow {
+            opacity: 1;
+            transform: translateY(-50%) translateX(0);
+            color: var(--accent-blue-light);
+        }
+
+        /* Main Sections */
+        .main-section {
+            padding-bottom: 56px;
+        }
+
+        .section-header-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .section-header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .section-emoji {
+            font-size: 28px;
+        }
+
+        .section-title-main {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .section-count {
+            padding: 6px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        /* Category */
+        .category {
+            margin-bottom: 32px;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-left: 4px;
+        }
+
+        .category-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+        }
+
+        .category-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 14px;
+        }
+
+        /* Report Card */
+        .report-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .report-card.disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        .report-card:not(.disabled):hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-accent);
+            transform: translateX(4px);
+        }
+
+        .report-card:not(.disabled):hover .report-title {
+            color: var(--accent-blue-light);
+        }
+
+        .report-icon-wrapper {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            flex-shrink: 0;
+            font-size: 20px;
+        }
+
+        .report-icon-wrapper.dashboard {
+            background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.05));
+            color: var(--accent-blue-light);
+        }
+
+        .report-icon-wrapper.report {
+            background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(16,185,129,0.05));
+            color: var(--accent-emerald);
+        }
+
+        .report-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .report-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            transition: color 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .report-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .report-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-active {
+            background: rgba(16,185,129,0.15);
+            color: var(--accent-emerald);
+        }
+
+        .badge-dev {
+            background: rgba(245,158,11,0.15);
+            color: var(--accent-amber);
+        }
+
+        .report-frequency {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .report-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .action-btn {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .action-btn:hover {
+            background: var(--bg-secondary);
+            border-color: var(--border-accent);
+            color: var(--text-primary);
+        }
+
+        .action-btn.primary {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: white;
+        }
+
+        .action-btn.primary:hover {
+            background: var(--accent-blue-light);
+            border-color: var(--accent-blue-light);
+        }
+
+        /* Footer */
+        .footer {
+            padding: 40px 0;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .footer-text {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .footer-link {
+            color: var(--accent-blue-light);
+            text-decoration: none;
+        }
+
+        .footer-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Search Results Animation */
+        .report-card.hidden {
+            display: none;
+        }
+
+        .category.hidden {
+            display: none;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .no-results-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .no-results-text {
+            font-size: 16px;
+        }
+
+        .no-results.hidden {
+            display: none;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+        }
+
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 6px 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            color: var(--text-primary);
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            z-index: 100;
+        }
+
+        .tooltip:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 16px;
+            }
+
+            .header {
+                padding: 20px 0;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .logo {
+                justify-content: center;
+            }
+
+            .search-wrapper {
+                max-width: 100%;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .quick-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title-main {
+                font-size: 22px;
+            }
+
+            .stat-number {
+                font-size: 28px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card {
+                padding: 20px;
+            }
+
+            .report-card {
+                padding: 16px;
+            }
+
+            .report-actions {
+                flex-direction: column;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+
+        /* Hero Section */
+        .hero-section {
+            padding: 20px 0 0;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 38px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-blue-light) 50%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 26px;
+            }
+        }
+
+        /* Card Description */
+        .report-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            line-height: 1.4;
+        }
+
+        /* Pulse animation for status */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">N</div>
+                    <div class="logo-text">
+                        <span class="logo-title">NEDVEX ANALYTICS</span>
+                        <span class="logo-subtitle">Navigator</span>
+                    </div>
+                </div>
+                <div class="search-wrapper">
+                    <div class="search-box">
+                        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" class="search-input" id="searchInput" placeholder="Поиск по отчётам и дашбордам..." autocomplete="off">
+                        <span class="search-shortcut">⌘K</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="container">
+                <h1 class="hero-title">Единая точка входа в аналитику Nedvex</h1>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="stats-section">
+            <div class="container">
+                <div class="stats-grid">
+                    <div class="stat-card animate-in delay-1">
+                        <div class="stat-icon blue">📊</div>
+                        <div class="stat-number">12</div>
+                        <div class="stat-label">Дашбордов</div>
+                    </div>
+                    <div class="stat-card animate-in delay-2">
+                        <div class="stat-icon violet">📋</div>
+                        <div class="stat-number">10</div>
+                        <div class="stat-label">Регулярных отчётов</div>
+                    </div>
+                    <div class="stat-card animate-in delay-3">
+                        <div class="stat-icon emerald">📢</div>
+                        <div class="stat-number">1</div>
+                        <div class="stat-label">Telegram-канал</div>
+                    </div>
+                    <div class="stat-card animate-in delay-4">
+                        <div class="stat-icon cyan">🤖</div>
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-label">Telegram-бот</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Access -->
+        <section class="quick-access">
+            <div class="container">
+                <div class="section-header">
+                    <div class="section-icon">⚡</div>
+                    <h2 class="section-title">Быстрый доступ</h2>
+                </div>
+                <div class="quick-grid">
+                    <a href="https://t.me/+a6OpzsA6725lYTRi" target="_blank" class="quick-card">
+                        <div class="quick-icon">📢</div>
+                        <div class="quick-content">
+                            <div class="quick-title">Nedvex Pulse</div>
+                            <div class="quick-desc">Закрытый канал с инсайтами для руководителей</div>
+                        </div>
+                        <svg class="quick-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </a>
+                    <a href="https://t.me/resultOPnedvexbot" target="_blank" class="quick-card">
+                        <div class="quick-icon">🤖</div>
+                        <div class="quick-content">
+                            <div class="quick-title">Ежедневный отчёт</div>
+                            <div class="quick-desc">Бот с план-фактом по продажам каждый день в 10:00</div>
+                        </div>
+                        <svg class="quick-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Power BI Dashboards -->
+        <section class="main-section" id="dashboards">
+            <div class="container">
+                <div class="section-header-main">
+                    <div class="section-header-left">
+                        <span class="section-emoji">📊</span>
+                        <h2 class="section-title-main">Дашборды Power BI</h2>
+                    </div>
+                    <span class="section-count" id="dashboardCount">12 дашбордов</span>
+                </div>
+
+                <!-- Продажи -->
+                <div class="category" data-category="Продажи">
+                    <div class="category-header">
+                        <div class="category-dot" style="background: var(--accent-blue);"></div>
+                        <h3 class="category-title">Продажи</h3>
+                    </div>
+                    <div class="cards-grid">
+                        <div class="report-card" data-name="Агентский отдел продаж" data-category="Продажи" onclick="window.open('https://app.powerbi.com/groups/ed40dfc7-10f0-4362-a5b1-2e44f4034068/reports/29254941-541c-42ee-bdbf-54c03375063e/ReportSectione723b09e4038e024751d?experience=power-bi', '_blank')">
+                            <div class="report-icon-wrapper dashboard">📊</div>
+                            <div class="report-content">
+                                <div class="report-title">Агентский отдел продаж</div>
+                                <div class="report-desc">Воронка продаж, скорость сделок, план-факт, причины ЗИН</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-active">● Активен</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        каждые 30 минут
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="report-actions">
+                                <a href="https://docs.tiger-cloud.ru/f/7871998" target="_blank" class="action-btn tooltip" data-tooltip="Инструкция" onclick="event.stopPropagation()">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="report-card" data-name="ОПП + Маркетинг" data-category="Продажи" onclick="window.open('https://app.powerbi.com/groups/ed40dfc7-10f0-4362-a5b1-2e44f4034068/reports/29254941-541c-42ee-bdbf-54c03375063e/ReportSectiona379c89978578354c4c2?experience=power-bi', '_blank')">
+                            <div class="report-icon-wrapper dashboard">📊</div>
+                            <div class="report-content">
+                                <div class="report-title">ОПП + Маркетинг</div>
+                                <div class="report-desc">Входящий спрос, квалификация лидов, источники, конверсии</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-active">● Активен</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        каждые 30 минут
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="report-actions">
+                                <a href="https://docs.tiger-cloud.ru/f/7871997" target="_blank" class="action-btn tooltip" data-tooltip="Инструкция" onclick="event.stopPropagation()">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="report-card disabled" data-name="Дашборд отдела продаж" data-category="Продажи">
+                            <div class="report-icon-wrapper dashboard">📊</div>
+                            <div class="report-content">
+                                <div class="report-title">
+                                    Дашборд отдела продаж
+                                </div>
+                                <div class="report-desc">Взгляд на продажи by Максим Жуков + Finchase</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-dev">🛠 В разработке</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        каждые 30 минут
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Агентства -->
+                <div class="category" data-category="Агентства">
+                    <div class="category-header">
+                        <div class="category-dot" style="background: var(--accent-violet);"></div>
+                        <h3 class="category-title">Агентства</h3>
+                    </div>
+                    <div class="cards-grid">
+                        <div class="report-card" data-name="Партнёрский отдел" data-category="Агентства" onclick="window.open('https://app.powerbi.com/groups/ed40dfc7-10f0-4362-a5b1-2e44f4034068/reports/29254941-541c-42ee-bdbf-54c03375063e/ReportSectionc161e570a90d700524b8?experience=power-bi', '_blank')">
+                            <div class="report-icon-wrapper dashboard">📊</div>
+                            <div class="report-content">
+                                <div class="report-title">Партнёрский отдел</div>
+                                <div class="report-desc">Эффективность агентств, воронка АН, амбассадоры</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-active">● Активен</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        каждые 30 минут
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="report-actions">
+                                <a href="https://docs.tiger-cloud.ru/f/7871994" target="_blank" class="action-btn tooltip" data-tooltip="Инструкция" onclick="event.stopPropagation()">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="report-card" data-name="RFM-анализ агентов и АН" data-category="Агентства" onclick="window.open('https://app.powerbi.com/groups/ed40dfc7-10f0-4362-a5b1-2e44f4034068/reports/06a72782-735d-4ce1-b7a1-5603d775c54b/dde9213004e469e14920?experience=power-bi', '_blank')">
+                            <div class="report-icon-wrapper dashboard">📊</div>
+                            <div class="report-content">
+                                <div class="report-title">RFM-анализ агентов и АН</div>
+                                <div class="report-desc">Сегментация партнёров по активности и лояльности</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-active">● Активен</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        каждые 30 минут
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="report-actions">
+                                <a href="https://docs.tiger-cloud.ru/f/7871990" target="_blank" class="action-btn tooltip" data-tooltip="Инструкция" onclick="event.stopPropagation()">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="report-card" data-name="Просмотры в Nedvex App" data-category="Агентства" onclick="window.open('https://app.powerbi.com/groups/1b9f781b-80ef-4dc4-9c40-0802cacfa79b/reports/66a6a3e7-93b0-4045-baf9-debf9ad5493c/ReportSectionf770f5f60244644733a9?experience=power-bi', '_blank')">
+                            <div class="report-icon-wrapper dashboard">📊</div>
+                            <div class="report-content">
+                                <div class="report-title">Просмотры в Nedvex App</div>
+                                <div class="report-desc">Активность агентов, сравнение с конкурентами, подборки</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-active">● Активен</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        1 раз в сутки
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="report-actions">
+                                <a href="https://docs.tiger-cloud.ru/f/7871995" target="_blank" class="action-btn tooltip" data-tooltip="Инструкция" onclick="event.stopPropagation()">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Контроль качества -->
+                <div class="category" data-category="Контроль качества">
+                    <div class="category-header">
+                        <div class="category-dot" style="background: var(--accent-emerald);"></div>
+                        <h3 class="category-title">Контроль качества и клиентский опыт</h3>
+                    </div>
+                    <div class="cards-grid">
+                        <div class="report-card" data-name="Клиентский опыт (FG / aNPS)" data-category="Контроль качества" onclick="window.open('https://app.powerbi.com/groups/ed40dfc7-10f0-4362-a5b1-2e44f4034068/reports/5c1bcedb-309a-4a0a-87c9-f0311cbb1c3b/ReportSection15238860245b86a1571e?experience=power-bi', '_blank')">
+                            <div class="report-icon-wrapper dashboard">📊</div>
+                            <div class="report-content">
+                                <div class="report-title">Клиентский опыт (FG / aNPS)</div>
+                                <div class="report-desc">Качество показов, динамика атрибутов, обратная связь агентов</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-active">● Активен</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        каждые 30 минут
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="report-actions">
+                                <a href="https://docs.tiger-cloud.ru/f/7871993" target="_blank" class="action-btn tooltip" data-tooltip="Инструкция" onclick="event.stopPropagation()">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="report-card" data-name="Аналитика CRM" data-category="Контроль качества" onclick="window.open('https://app.powerbi.com/groups/ed40dfc7-10f0-4362-a5b1-2e44f4034068/reports/e32c52f5-72b9-4b1c-b29a-453d4cb442cf/2abcd4223215986ed118?experience=power-bi', '_blank')">
+                            <div class="report-icon-wrapper dashboard">📊</div>
+                            <div class="report-content">
+                                <div class="report-title">Аналитика CRM</div>
+                                <div class="report-desc">Контроль карточек, зависшие сделки, задачи менеджеров</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-active">● Активен</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        каждые 30 минут
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="report-actions">
+                                <a href="https://docs.tiger-cloud.ru/f/7871996" target="_blank" class="action-btn tooltip" data-tooltip="Инструкция" onclick="event.stopPropagation()">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Контакт-центр -->
+                <div class="category" data-category="Контакт-центр">
+                    <div class="category-header">
+                        <div class="category-dot" style="background: var(--accent-cyan);"></div>
+                        <h3 class="category-title">Контакт-центр</h3>
+                    </div>
+                    <div class="cards-grid">
+                        <div class="report-card" data-name="КЦ и Центр заботы" data-category="Контакт-центр" onclick="window.open('https://app.powerbi.com/groups/ed40dfc7-10f0-4362-a5b1-2e44f4034068/reports/29254941-541c-42ee-bdbf-54c03375063e/ReportSectionda95b8fcbb5000a8c60b?experience=power-bi', '_blank')">
+                            <div class="report-icon-wrapper dashboard">📊</div>
+                            <div class="report-content">
+                                <div class="report-title">КЦ и Центр заботы</div>
+                                <div class="report-desc">Пропущенные звонки, обращения, скорость обработки</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-active">● Активен</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        каждые 30 минут
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="report-actions">
+                                <a href="https://docs.tiger-cloud.ru/f/7871999" target="_blank" class="action-btn tooltip" data-tooltip="Инструкция" onclick="event.stopPropagation()">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Полка -->
+                <div class="category" data-category="Полка">
+                    <div class="category-header">
+                        <div class="category-dot" style="background: var(--accent-amber);"></div>
+                        <h3 class="category-title">Полка</h3>
+                    </div>
+                    <div class="cards-grid">
+                        <div class="report-card" data-name="Товарные запасы" data-category="Полка" onclick="window.open('https://app.powerbi.com/groups/62ce1ab4-27f2-41ed-9c7a-e233bd6224c8/reports/09390120-3805-4bd6-adbf-d2e0d496c339/59b8c51ced4ee273000c?experience=power-bi', '_blank')">
+                            <div class="report-icon-wrapper dashboard">📊</div>
+                            <div class="report-content">
+                                <div class="report-title">Товарные запасы</div>
+                                <div class="report-desc">Остатки лотов, структура по корпусам, этажам, ценам</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-active">● Активен</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        каждые 30 минут
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="report-actions">
+                                <a href="https://docs.tiger-cloud.ru/f/7871991" target="_blank" class="action-btn tooltip" data-tooltip="Инструкция" onclick="event.stopPropagation()">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Рынок -->
+                <div class="category" data-category="Рынок">
+                    <div class="category-header">
+                        <div class="category-dot" style="background: var(--accent-rose);"></div>
+                        <h3 class="category-title">Рынок</h3>
+                    </div>
+                    <div class="cards-grid">
+                        <div class="report-card" data-name="Аналитика рынка (Nedvex App)" data-category="Рынок" onclick="window.open('https://app.powerbi.com/groups/1b9f781b-80ef-4dc4-9c40-0802cacfa79b/reports/80b9b537-fe18-4ae0-aaf5-7934ecf11e7c?experience=power-bi', '_blank')">
+                            <div class="report-icon-wrapper dashboard">📊</div>
+                            <div class="report-content">
+                                <div class="report-title">Аналитика рынка (Nedvex App)</div>
+                                <div class="report-desc">Сделки рынка, цены, динамика, структура спроса</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-active">● Активен</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        каждые 30 минут
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="report-actions">
+                                <a href="https://docs.tiger-cloud.ru/f/7871992" target="_blank" class="action-btn tooltip" data-tooltip="Инструкция" onclick="event.stopPropagation()">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="report-card disabled" data-name="Аналитика рынка по данным BnMap" data-category="Рынок">
+                            <div class="report-icon-wrapper dashboard">📊</div>
+                            <div class="report-content">
+                                <div class="report-title">Аналитика рынка по данным BnMap</div>
+                                <div class="report-desc">Рыночные данные по конкурентам и застройщикам</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-dev">🛠 В разработке</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        каждые 30 минут
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Regular Reports -->
+        <section class="main-section" id="reports">
+            <div class="container">
+                <div class="section-header-main">
+                    <div class="section-header-left">
+                        <span class="section-emoji">📋</span>
+                        <h2 class="section-title-main">Регулярные отчёты</h2>
+                    </div>
+                    <span class="section-count" id="reportCount">10 отчётов</span>
+                </div>
+
+                <!-- Конкурентный анализ -->
+                <div class="category" data-category="Конкурентный анализ">
+                    <div class="category-header">
+                        <div class="category-dot" style="background: var(--accent-blue);"></div>
+                        <h3 class="category-title">Конкурентный анализ</h3>
+                    </div>
+                    <div class="cards-grid">
+                        <div class="report-card" data-name="Старты продаж конкурентов" data-category="Конкурентный анализ" onclick="window.open('https://docs.tiger-cloud.ru/f/7871964', '_blank')">
+                            <div class="report-icon-wrapper report">📋</div>
+                            <div class="report-content">
+                                <div class="report-title">Старты продаж конкурентов</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-active">● Активен</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        По факту события
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="report-card" data-name="Рассрочки и акции конкурентов" data-category="Конкурентный анализ" onclick="window.open('https://docs.tiger-cloud.ru/f/7871963', '_blank')">
+                            <div class="report-icon-wrapper report">📋</div>
+                            <div class="report-content">
+                                <div class="report-title">Рассрочки и акции конкурентов</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-active">● Активен</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        Еженедельно
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="report-card disabled" data-name="Темпы продаж конкурентов" data-category="Конкурентный анализ">
+                            <div class="report-icon-wrapper report">📋</div>
+                            <div class="report-content">
+                                <div class="report-title">Темпы продаж конкурентов</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-dev">🛠 В разработке</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        Ежемесячно
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Рыночный мониторинг -->
+                <div class="category" data-category="Рыночный мониторинг">
+                    <div class="category-header">
+                        <div class="category-dot" style="background: var(--accent-violet);"></div>
+                        <h3 class="category-title">Рыночный мониторинг</h3>
+                    </div>
+                    <div class="cards-grid">
+                        <div class="report-card disabled" data-name="Динамика объёмов предложения по классам" data-category="Рыночный мониторинг">
+                            <div class="report-icon-wrapper report">📋</div>
+                            <div class="report-content">
+                                <div class="report-title">Динамика объёмов предложения по классам</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-dev">🛠 В разработке</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        Еженедельно
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="report-card disabled" data-name="Средневзвешенная цена по классам" data-category="Рыночный мониторинг">
+                            <div class="report-icon-wrapper report">📋</div>
+                            <div class="report-content">
+                                <div class="report-title">Средневзвешенная цена по классам</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-dev">🛠 В разработке</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        Еженедельно
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="report-card disabled" data-name="Топ застройщиков по выручке / сделкам / м²" data-category="Рыночный мониторинг">
+                            <div class="report-icon-wrapper report">📋</div>
+                            <div class="report-content">
+                                <div class="report-title">Топ застройщиков по выручке / сделкам / м²</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-dev">🛠 В разработке</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        Ежемесячно
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="report-card disabled" data-name="Данные по сделкам (ДДУ) из Росреестра" data-category="Рыночный мониторинг">
+                            <div class="report-icon-wrapper report">📋</div>
+                            <div class="report-content">
+                                <div class="report-title">Данные по сделкам (ДДУ) из Росреестра</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-dev">🛠 В разработке</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        Ежемесячно
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="report-card disabled" data-name="Динамика объёма рынка и нашей доли" data-category="Рыночный мониторинг">
+                            <div class="report-icon-wrapper report">📋</div>
+                            <div class="report-content">
+                                <div class="report-title">Динамика объёма рынка и нашей доли</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-dev">🛠 В разработке</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        Ежемесячно
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ценовой анализ -->
+                <div class="category" data-category="Ценовой анализ">
+                    <div class="category-header">
+                        <div class="category-dot" style="background: var(--accent-amber);"></div>
+                        <h3 class="category-title">Ценовой и конкурентный анализ</h3>
+                    </div>
+                    <div class="cards-grid">
+                        <div class="report-card disabled" data-name="Изменение цен за метр и витрины" data-category="Ценовой анализ">
+                            <div class="report-icon-wrapper report">📋</div>
+                            <div class="report-content">
+                                <div class="report-title">Изменение цен за метр и витрины</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-dev">🛠 В разработке</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        Еженедельно
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Анализ продаж -->
+                <div class="category" data-category="Анализ продаж">
+                    <div class="category-header">
+                        <div class="category-dot" style="background: var(--accent-emerald);"></div>
+                        <h3 class="category-title">Анализ продаж</h3>
+                    </div>
+                    <div class="cards-grid">
+                        <div class="report-card disabled" data-name="Динамика остатков квартир (рынок)" data-category="Анализ продаж">
+                            <div class="report-icon-wrapper report">📋</div>
+                            <div class="report-content">
+                                <div class="report-title">Динамика остатков квартир (рынок)</div>
+                                <div class="report-meta">
+                                    <span class="report-badge badge-dev">🛠 В разработке</span>
+                                    <span class="report-frequency">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        Ежемесячно
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- No Results -->
+        <div class="no-results hidden" id="noResults">
+            <div class="no-results-icon">🔍</div>
+            <div class="no-results-text">Ничего не найдено. Попробуйте изменить запрос.</div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p class="footer-text">
+                Nedvex Analytics Navigator © 2026 · 
+                <a href="https://t.me/nikolay_storozhev" target="_blank" class="footer-link">Связаться с командой аналитики</a>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        const reportCards = document.querySelectorAll('.report-card');
+        const categories = document.querySelectorAll('.category');
+        const noResults = document.getElementById('noResults');
+        const dashboardSection = document.getElementById('dashboards');
+        const reportsSection = document.getElementById('reports');
+
+        function performSearch(query) {
+            const searchTerm = query.toLowerCase().trim();
+            let visibleDashboards = 0;
+            let visibleReports = 0;
+
+            if (searchTerm === '') {
+                // Reset all
+                reportCards.forEach(card => card.classList.remove('hidden'));
+                categories.forEach(cat => cat.classList.remove('hidden'));
+                noResults.classList.add('hidden');
+                dashboardSection.style.display = '';
+                reportsSection.style.display = '';
+                updateCounts();
+                return;
+            }
+
+            // Filter cards
+            reportCards.forEach(card => {
+                const name = card.getAttribute('data-name').toLowerCase();
+                const category = card.getAttribute('data-category').toLowerCase();
+                const matches = name.includes(searchTerm) || category.includes(searchTerm);
+                
+                if (matches) {
+                    card.classList.remove('hidden');
+                    const isDashboard = card.closest('#dashboards') !== null;
+                    if (isDashboard) visibleDashboards++;
+                    else visibleReports++;
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+
+            // Hide empty categories
+            categories.forEach(cat => {
+                const visibleCards = cat.querySelectorAll('.report-card:not(.hidden)').length;
+                if (visibleCards === 0) {
+                    cat.classList.add('hidden');
+                } else {
+                    cat.classList.remove('hidden');
+                }
+            });
+
+            // Hide empty sections
+            dashboardSection.style.display = visibleDashboards > 0 ? '' : 'none';
+            reportsSection.style.display = visibleReports > 0 ? '' : 'none';
+
+            // Show no results message
+            if (visibleDashboards === 0 && visibleReports === 0) {
+                noResults.classList.remove('hidden');
+            } else {
+                noResults.classList.add('hidden');
+            }
+
+            // Update counts
+            document.getElementById('dashboardCount').textContent = `${visibleDashboards} дашборд${getEnding(visibleDashboards, 'ов', '', 'а')}`;
+            document.getElementById('reportCount').textContent = `${visibleReports} отчёт${getEnding(visibleReports, 'ов', '', 'а')}`;
+        }
+
+        function getEnding(num, many, one, few) {
+            const n = Math.abs(num) % 100;
+            const n1 = n % 10;
+            if (n > 10 && n < 20) return many;
+            if (n1 > 1 && n1 < 5) return few;
+            if (n1 === 1) return one;
+            return many;
+        }
+
+        function updateCounts() {
+            const dashboards = document.querySelectorAll('#dashboards .report-card').length;
+            const reports = document.querySelectorAll('#reports .report-card').length;
+            document.getElementById('dashboardCount').textContent = `${dashboards} дашборд${getEnding(dashboards, 'ов', '', 'а')}`;
+            document.getElementById('reportCount').textContent = `${reports} отчёт${getEnding(reports, 'ов', '', 'а')}`;
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            performSearch(e.target.value);
+        });
+
+        // Keyboard shortcut (Cmd/Ctrl + K)
+        document.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+                e.preventDefault();
+                searchInput.focus();
+            }
+            if (e.key === 'Escape') {
+                searchInput.blur();
+                searchInput.value = '';
+                performSearch('');
+            }
+        });
+
+        // Initialize counts
+        updateCounts();
+    </script>
+</body>
+</html>
